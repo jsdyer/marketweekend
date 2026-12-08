@@ -1,0 +1,75 @@
+{
+  "reviewed": "2026-12-08",
+  "markets": [
+    {
+      "name": "Riley Park",
+      "city": "Vancouver, BC",
+      "place": "50 E 30th Ave at Ontario St",
+      "start": "2026-11-07",
+      "end": "2027-03-27",
+      "weekday": 6,
+      "opens": "10:00",
+      "closes": "14:00",
+      "exceptions": ["2026-12-26", "2027-01-02"],
+      "url": "https://eatlocal.org/markets/riley-park-winter/",
+      "zone": "America/Vancouver",
+      "regular": false
+    },
+    {
+      "name": "Kitsilano",
+      "city": "Vancouver, BC",
+      "place": "W 10th Ave at Trafalgar St",
+      "start": "2026-11-08",
+      "end": "2027-04-25",
+      "weekday": 0,
+      "opens": "10:00",
+      "closes": "14:00",
+      "exceptions": ["2026-12-27", "2027-01-03"],
+      "url": "https://eatlocal.org/markets/kitsilano-winter/",
+      "zone": "America/Vancouver",
+      "regular": false
+    },
+    {
+      "name": "Christmas Farmers’ Market",
+      "city": "Ottawa, ON",
+      "place": "Cohere Centre (formerly EY Centre)",
+      "start": "2026-11-28",
+      "end": "2026-12-19",
+      "weekday": 6,
+      "opens": "10:00",
+      "closes": "16:00",
+      "exceptions": [],
+      "url": "https://ottawafarmersmarket.ca/christmas-market/",
+      "zone": "America/Toronto",
+      "regular": false
+    },
+    {
+      "name": "Lansdowne",
+      "city": "Ottawa, ON",
+      "place": "Horticulture Building, 1525 Princess Patricia Way",
+      "start": "2026-11-01",
+      "end": "2027-04-25",
+      "weekday": 0,
+      "opens": "10:00",
+      "closes": "15:00",
+      "exceptions": ["2026-12-27", "2027-01-03"],
+      "url": "https://ottawafarmersmarket.ca/lansdowne-market/",
+      "zone": "America/Toronto",
+      "regular": false
+    },
+    {
+      "name": "Halifax Brewery Market",
+      "city": "Halifax, NS",
+      "place": "Alexander Keith’s Brewery, Lower Water Street",
+      "start": "2026-12-05",
+      "end": "2027-02-27",
+      "weekday": 6,
+      "opens": "08:00",
+      "closes": "13:00",
+      "exceptions": [],
+      "url": "https://www.halifaxbrewerymarket.com/",
+      "zone": "America/Halifax",
+      "regular": true
+    }
+  ]
+}

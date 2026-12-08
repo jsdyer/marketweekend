@@ -1,21 +1,21 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as M from "../web/model.mjs";
+test("additional season, closure and local time", () => {
+  let m = {
+    name: "Test",
+    place: "Road",
+    city: "Delta",
+    weekday: 6,
+    start: "2026-12-01",
+    end: "2026-12-31",
+    exceptions: ["2026-12-26"],
+    opens: "10:00",
+    closes: "12:00",
+    zone: "America/Vancouver",
+    url: "https://example.org",
+  };
+  assert.equal(M.status(m, "2026-12-26"), "Holiday closure");
+  assert.equal(M.status(m, "2027-01-02"), "");
+  assert.match(M.calendar(m, "2026-12-12"), /20261212T170000Z/);
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
-});
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

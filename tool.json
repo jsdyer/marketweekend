@@ -1,16 +1,27 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "marketweekend",
+  "title": "Market Weekend",
+  "description": "Pick a date to see published farmers’ market hours in Vancouver, Ottawa and Halifax. Check closures and save a visit to your calendar.",
+  "category": "places",
+  "tags": [
+    "farmers",
+    "markets",
+    "local",
+    "food",
+    "weekends",
+    "produce",
+    "holidays",
+    "Vancouver",
+    "Halifax",
+    "Ottawa"
+  ],
+  "icon": "shopping-basket",
+  "url": "/marketweekend/",
+  "source": "https://github.com/jsdyer/marketweekend",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Market operators publish seasonal dates, regular hours and holiday closures."
   }
 }

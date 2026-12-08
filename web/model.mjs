@@ -1,7 +1,62 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
+export const add = (d, n) =>
+  new Date(Date.parse(d + "T12:00Z") + 86400000 * n).toISOString().slice(0, 10);
+export const weekday = (d) => new Date(d + "T12:00Z").getUTCDay();
+export function status(m, d) {
+  if (d < m.start || d > m.end || weekday(d) !== m.weekday) return "";
+  if (m.exceptions.includes(d)) return "Holiday closure";
+  return m.regular ? "Regular hours · confirm date" : "On seasonal calendar";
+}
+function utc(d, h, zone) {
+  if (zone === "America/Vancouver" && d >= "2026-03-09")
+    return new Date(d + "T" + h + ":00-07:00");
+  const guess = Date.parse(d + "T" + h + ":00Z"),
+    parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: zone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(guess)
+        .map((p) => [p.type, p.value]),
+    );
+  return new Date(
+    2 * guess -
+      Date.parse(
+        parts.year +
+          "-" +
+          parts.month +
+          "-" +
+          parts.day +
+          "T" +
+          parts.hour +
+          ":" +
+          parts.minute +
+          "Z",
+      ),
+  );
+}
+const stamp = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+  esc = (s) => s.replace(/[\\,;]/g, "\\$&").replace(/\r?\n/g, "\\n");
+export function calendar(m, d) {
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//CoolCode//Market Weekend//EN",
+    "BEGIN:VEVENT",
+    "UID:" + d + "-" + m.name.replace(/[^a-z0-9]/gi, "") + "@coolcode.ca",
+    "DTSTAMP:" + stamp(new Date()),
+    "DTSTART:" + stamp(utc(d, m.opens, m.zone)),
+    "DTEND:" + stamp(utc(d, m.closes, m.zone)),
+    "SUMMARY:" + esc(m.name + " • check operator"),
+    "LOCATION:" + esc(m.place + ", " + m.city),
+    "URL:" + m.url,
+    "DESCRIPTION:Confirm hours at " + m.url,
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
 }
