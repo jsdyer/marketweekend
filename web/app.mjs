@@ -1,7 +1,5 @@
 import {
   $,
-  num,
-  norm,
   params,
   state,
   el,
@@ -9,11 +7,9 @@ import {
   link,
   btn,
   opt,
-  bar,
   data,
   fail,
   save,
-  table,
   today,
 } from "./ui.mjs";
 import * as M from "./model.mjs";
@@ -26,6 +22,7 @@ data("config.json")
       sat = () => M.add(today(), (6 - M.weekday(today()) + 7) % 7);
     for (let city of new Set(markets.map((x) => x.city))) opt(c, city);
     c.value = q.get("city") || "";
+    if (!c.value) c.value = "";
     d.value = q.get("day") || sat();
     if (!d.value) d.value = sat();
     let fmt = (s) =>
@@ -36,15 +33,48 @@ data("config.json")
         year: "numeric",
         timeZone: "UTC",
       });
-    function jump(s) {
+    const short = (s) =>
+      new Date(s + "T12:00Z").toLocaleDateString("en-CA", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      });
+    function jump(s, fromResults = false) {
       d.value = s;
       draw();
+      if (fromResults) {
+        $("heading").focus({ preventScroll: true });
+        $("heading").scrollIntoView();
+      }
+    }
+    function weekendStrip(list) {
+      const pair = M.weekend(d.value);
+      pair.forEach((day, index) => {
+        const button = $(index ? "sunday" : "saturday");
+        const { scheduled, regular, closed } = M.summary(list, day);
+        const lines = [
+          scheduled && scheduled + " scheduled",
+          regular && regular + " to confirm",
+          closed && closed + " closed",
+        ].filter(Boolean);
+        button.setAttribute("aria-pressed", String(day === d.value));
+        button.replaceChildren(
+          el("strong", short(day)),
+          el("span", lines.join(" · ") || "No listings"),
+        );
+        button.onclick = () => jump(day);
+      });
+      const anchor = pair[1] === d.value ? pair[1] : pair[0];
+      $("back-week").onclick = () => jump(M.add(anchor, -7));
+      $("forward-week").onclick = () => jump(M.add(anchor, 7));
     }
     function draw() {
       if (!d.value) return;
       state({ day: d.value, city: c.value });
       let list = markets.filter((m) => !c.value || m.city === c.value),
         cards = $("cards");
+      weekendStrip(list);
       cards.replaceChildren();
       $("heading").textContent = fmt(d.value);
       for (let m of list) {
@@ -54,15 +84,16 @@ data("config.json")
           a = el(
             "article",
             cls("span", "tag", label),
-            el("h2", m.name),
+            el("h3", m.name),
             el("strong", m.city),
             el("p", m.place),
           );
+        a.className = closed ? "closed" : m.regular ? "regular" : "scheduled";
         if (!closed) a.append(cls("p", "big", m.opens + " – " + m.closes));
         a.append(
           el(
             "p",
-            link("Check operator schedule ↗", m.url),
+            link("Check operator schedule", m.url),
             " · ",
             link(
               "Map",
@@ -81,6 +112,11 @@ data("config.json")
               ),
             ),
           );
+        if (closed) {
+          const [next] = M.nextDates(m, d.value, 1);
+          if (next)
+            a.append(btn("Next date · " + short(next), () => jump(next, true)));
+        }
         cards.append(a);
       }
       if (!cards.children.length)
@@ -90,24 +126,12 @@ data("config.json")
             "No published match here. Try the dates below or browse all schedules.",
           ),
         );
-      let dates = new Set();
-      for (let m of list) {
-        let s = d.value < m.start ? m.start : M.add(d.value, 1),
-          n = 0;
-        while (s <= m.end && n < 5) {
-          let v = M.status(m, s);
-          if (v && v !== "Holiday closure") {
-            dates.add(s);
-            n++;
-          }
-          s = M.add(s, 1);
-        }
-      }
+      const dates = new Set(list.flatMap((m) => M.nextDates(m, d.value)));
       $("upcoming").replaceChildren(
         ...[...dates]
           .sort()
           .slice(0, 5)
-          .map((s) => btn(fmt(s), () => jump(s))),
+          .map((s) => btn(fmt(s), () => jump(s, true))),
       );
       if (!dates.size)
         $("upcoming").textContent =

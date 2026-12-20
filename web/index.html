@@ -17,17 +17,17 @@
       <div class="frame">
         <nav>
           <a href="https://coolcode.ca/">← CoolCode.ca</a
-          ><a href="{{SOURCE_URL}}">Code and methods ↗</a>
+          ><a href="{{SOURCE_URL}}">Code and methods</a>
         </nav>
         <div class="kicker">Farmers’ markets · Local time</div>
-        <h1><img src="./mark.svg" alt="" width="54" height="54" />{{TITLE}}</h1>
-        <p class="intro">{{DESCRIPTION}}</p>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">Choose a day to check hours and holiday closures in Vancouver, Ottawa and Halifax. Save a visit to your calendar.</p>
         {{COMMITMENTS}}
       </div>
     </header>
     <main id="main" class="frame">
       <div id="error" role="alert"></div>
-      <section>
+      <section aria-label="Plan your visit">
         <div class="fields">
           <label>Visit date<input type="date" id="date" /></label
           ><label
@@ -41,8 +41,14 @@
           ><button id="sat">Next Saturday</button
           ><button id="next">Next day</button>
         </div>
+        <div class="weekend" role="group" aria-label="Compare Saturday and Sunday">
+          <button id="back-week" aria-label="Previous weekend">←</button>
+          <button id="saturday"></button>
+          <button id="sunday"></button>
+          <button id="forward-week" aria-label="Next weekend">→</button>
+        </div>
       </section>
-      <h2 id="heading" aria-live="polite"></h2>
+      <h2 id="heading" tabindex="-1" aria-live="polite"></h2>
       <div class="grid" id="cards"></div>
       <h2>Next market dates</h2>
       <div class="row" id="upcoming"></div>

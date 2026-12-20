@@ -18,7 +18,7 @@ def run():
     url = os.getenv("LIVE_URL") or f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as p:
         opts = {
-            "executable_path": os.getenv("BROWSER") or shutil.which("google-chrome")
+            "executable_path": os.getenv("BROWSER") or os.getenv("CHROMIUM_PATH") or shutil.which("google-chrome")
         }
         if os.getenv("LIVE_URL") and os.getenv("HTTPS_PROXY"):
             opts["proxy"] = {"server": os.environ["HTTPS_PROXY"]}
@@ -46,7 +46,24 @@ def run():
             t.fill("#date", "2026-12-26")
             t.dispatch_event("#date", "change")
             t.get_by_text("Holiday closure", exact=True).first.wait_for()
+            assert "1 to confirm" in t.locator("#saturday").inner_text()
+            assert "2 closed" in t.locator("#sunday").inner_text()
             t.select_option("#city", "Vancouver, BC")
+            assert "1 closed" in t.locator("#sunday").inner_text()
+            t.locator("#sunday").click()
+            assert t.locator("#date").input_value() == "2026-12-27"
+            assert "Kitsilano" in t.locator("#cards").inner_text()
+            assert not t.get_by_text("Save to calendar").count()
+            t.locator("#cards .closed button").click()
+            assert t.locator("#date").input_value() == "2027-01-10"
+            t.locator("#back-week").click()
+            assert t.locator("#date").input_value() == "2027-01-03"
+            t.locator("#forward-week").click()
+            assert t.locator("#date").input_value() == "2027-01-10"
+            t.reload(wait_until="domcontentloaded")
+            t.locator("#ready").wait_for()
+            assert t.locator("#city").input_value() == "Vancouver, BC"
+            assert t.locator("#date").input_value() == "2027-01-10"
             t.fill("#date", "2026-12-12")
             t.dispatch_event("#date", "change")
             t.get_by_text("Save to calendar").first.wait_for()

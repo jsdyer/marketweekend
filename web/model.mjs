@@ -6,6 +6,34 @@ export function status(m, d) {
   if (m.exceptions.includes(d)) return "Holiday closure";
   return m.regular ? "Regular hours · confirm date" : "On seasonal calendar";
 }
+// Keep Sunday with the Saturday just passed. Weekdays preview the weekend ahead.
+export function weekend(d) {
+  const day = weekday(d);
+  const saturday = add(d, day === 0 ? -1 : 6 - day);
+  return [saturday, add(saturday, 1)];
+}
+
+export function summary(markets, d) {
+  const totals = { scheduled: 0, regular: 0, closed: 0 };
+  for (const market of markets) {
+    const label = status(market, d);
+    if (!label) continue;
+    if (label === "Holiday closure") totals.closed++;
+    else if (market.regular) totals.regular++;
+    else totals.scheduled++;
+  }
+  return totals;
+}
+
+export function nextDates(m, after, limit = 5) {
+  const start = after < m.start ? m.start : add(after, 1);
+  const dates = [];
+  const first = add(start, (m.weekday - weekday(start) + 7) % 7);
+  for (let s = first; s <= m.end && dates.length < limit; s = add(s, 7)) {
+    if (status(m, s) !== "Holiday closure") dates.push(s);
+  }
+  return dates;
+}
 function utc(d, h, zone) {
   if (zone === "America/Vancouver" && d >= "2026-03-09")
     return new Date(d + "T" + h + ":00-07:00");
