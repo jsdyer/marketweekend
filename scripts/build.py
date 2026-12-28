@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
+from booths import build_snapshots
 from navigation import finish_navigation
 from search_metadata import add_search_metadata
 
@@ -107,6 +108,7 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        build_snapshots(stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         common = read_common_pages(root)

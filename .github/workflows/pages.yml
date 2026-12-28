@@ -3,11 +3,15 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '37 11 * * *'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
@@ -22,6 +26,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Check Meadow Trove booth fees
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: python3 scripts/booths.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -46,6 +53,18 @@ jobs:
           command -v google-chrome || python3 -m playwright install --with-deps chromium
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
+      - name: Save validated booth fee history
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- web/data/booths
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Check vendor booth fees and retain changed editions"
+          gh auth setup-git
+          git push origin HEAD:main
       - name: Save browser screenshots
         if: always()
         uses: actions/upload-artifact@v7

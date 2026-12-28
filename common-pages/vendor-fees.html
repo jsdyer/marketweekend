@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="referrer" content="no-referrer">
+  <title>{{TITLE}} · Market Weekend · CoolCode</title>
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../fees.css">
+  <script type="module" src="../fees.mjs"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+  <a class="skip" href="#main">Skip to fees</a>
+  <header>
+    <div class="frame">
+      <nav><a href="../">← Market Weekend</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav>
+      <div class="kicker">Market Weekend · Canada</div>
+      <h1>Vendor booth fees</h1>
+      <p class="intro">Pick a market day or a whole show to compare fees in Canadian dollars.</p>
+      {{COMMITMENTS}}
+    </div>
+  </header>
+  <main id="main" class="frame">
+    <div id="error" role="alert"></div>
+    <noscript>Enable JavaScript to compare fees or use the guide below.</noscript>
+    <div id="fee-app" hidden>
+      <div class="section-label"><strong>Median fees in this edition</strong> <span id="fee-coverage"></span></div>
+      <div id="fee-type" role="group" aria-label="Choose the event type"></div>
+      <p class="price-rule">The guide adds tax where it’s listed as extra. If tax is unclear, the posted price stands. Space and fee years vary.</p>
+      <form id="filters" role="search" aria-label="Filter fees">
+        <label>Province<select id="region"><option value="">All regions</option></select></label>
+        <label>Max fee ($)<input id="budget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Any"></label>
+        <label class="search">Event, town or space<input id="search" type="search" placeholder="Try a town or 10x10" autocomplete="off"></label>
+        <details id="more-options">
+          <summary>Days, tax, fee year &amp; sales calculator</summary>
+          <div class="extras">
+            <label>Days covered<select id="days"><option value="">Any length</option></select></label>
+            <label>Tax on posted fee<select id="tax"><option value="">Any tax status</option></select></label>
+            <label>Fee year<select id="year"><option value="">All fee years</option></select></label>
+            <label>Left per sale ($)<input id="margin" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Optional"></label>
+          </div>
+          <p>Enter your selling price minus direct costs per item. Each listing then shows the sales needed to cover just the comparison fee, rounded up.</p>
+        </details>
+        <button type="reset" id="reset">Reset filters</button>
+      </form>
+      <div class="results-top">
+        <h2 id="result-heading" aria-live="polite"></h2>
+        <label>Sort<select id="sort">
+          <option value="low">Lowest fee</option>
+          <option value="high">Highest fee</option>
+          <option value="event">Event A–Z</option>
+          <option value="town">Town A–Z</option>
+          <option value="checked">Checked recently</option>
+        </select></label>
+      </div>
+      <p id="filtered"></p>
+      <div class="edition" id="edition-fields">
+        <label>Saved edition<select id="edition"></select></label>
+        <label id="compare-label" hidden>Compare with<select id="compare"></select></label>
+        <label id="changes-toggle" hidden><input id="changes" type="checkbox"> Changes only</label>
+      </div>
+      <p id="observations" role="status"></p>
+      <div id="fee-results"></div>
+      <button id="show-more" type="button" hidden>Show more</button>
+      <details id="absent" hidden><summary id="absent-title"></summary><ul id="absent-list"></ul></details>
+      <p class="downloads"><a id="download" download>Download this edition (CSV)</a> · <a id="original">Publisher’s CSV</a></p>
+      <p id="checked"></p>
+    </div>
+    <aside class="notes">
+      <h2>Before you book</h2>
+      <p>These are the smallest regular spaces in a sample of events that publish fees. Many small school and church sales are missing. A listing doesn’t guarantee space is available. Confirm eligibility, extras and taxes with the organizer.</p>
+      <p>Data adapted from <a href="https://markets.meadowtrove.com/average-booth-fees-canada/">Market Stall Real Prices</a> by Meadow Trove under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. CoolCode adds filters, medians, estimates and comparisons. <a href="https://meadowtrove.com/open-data#canada-booth-fees">View field definitions</a>.</p>
+      <details>
+        <summary>How comparisons work</summary>
+        <p>“Compared” uses the guide’s fee_compared_cad field. The median is the middle amount, or the average of the middle pair. The cards show each complete group. The results show a separate median for your selection.</p>
+        <p>Compare captures of the same event type, name, town and province. A renamed event may appear under a new listing. Differences show changes in the guide between captures. A fresh check date alone doesn’t count as a change. Fee years and organizer check dates can predate the saved edition.</p>
+        <p>Searches, filters and sales figures stay in your browser. Opening a source link contacts its publisher.</p>
+      </details>
+    </aside>
+  </main>
+  <footer class="frame">By Jeffrey Dyer · <a href="../">Market dates and hours</a> · <a href="/recreationatlas/prices/">Ice, ski and pottery prices</a> · <a href="{{SOURCE_URL}}">Code and methods</a> · {{ISSUE_LINK}}</footer>
+</body>
+</html>

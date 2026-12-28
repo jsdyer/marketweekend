@@ -1,0 +1,2 @@
+# Preserve publisher bytes and line endings for the archived SHA-256 checks.
+web/data/booths/archive/*.csv -text whitespace=cr-at-eol

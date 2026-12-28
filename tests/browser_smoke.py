@@ -70,6 +70,32 @@ def run():
             assert not errors, errors
             assert not t.locator("#error").inner_text()
             assert t.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            t.locator('a[href="./vendor-fees/"]').click()
+            t.locator("#fee-results tbody tr").first.wait_for()
+            assert t.locator("#fee-type button").count() == 3
+            assert t.locator("#fee-type button").first.get_attribute("aria-pressed") == "true"
+            assert t.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            t.screenshot(path=str(out / f"fees-{width}.png"))
+            t.locator("#fee-type button").nth(1).click()
+            assert "Craft shows" in t.locator("#result-heading").inner_text()
+            row = t.locator("#fee-results tbody tr").first
+            assert row.locator("th a").get_attribute("href").startswith("https://")
+            event = row.locator("th a").inner_text()
+            t.fill("#search", event)
+            assert event in t.locator("#fee-results").inner_text()
+            t.locator("#more-options summary").click()
+            t.fill("#margin", "10")
+            assert "sale" in row.locator(".amount").inner_text()
+            t.fill("#search", "__no results expected__")
+            assert "No matching fees" in t.locator("#filtered").inner_text()
+            t.locator("#reset").click()
+            t.locator("#fee-results tbody tr").first.wait_for()
+            assert not t.locator("#search").input_value()
+            t.locator("#fee-type button").nth(2).click()
+            assert "Whole convention" in t.locator("#filtered").inner_text()
+            assert t.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            assert not errors, errors
+            assert not t.locator("#error").inner_text()
             t.close()
         b.close()
     server.shutdown()

@@ -1,7 +1,7 @@
 {
   "id": "marketweekend",
   "title": "Market Weekend",
-  "description": "Pick a date to see published farmers’ market hours in Vancouver, Ottawa and Halifax. Check closures and save a visit to your calendar.",
+  "description": "Check farmers’ market hours and closures in Vancouver, Ottawa and Halifax, or compare vendor booth fees across Canada.",
   "category": "places",
   "tags": [
     "farmers",
@@ -13,7 +13,13 @@
     "holidays",
     "Vancouver",
     "Halifax",
-    "Ottawa"
+    "Ottawa",
+    "vendors",
+    "booth fees",
+    "stall fees",
+    "craft shows",
+    "artist alley",
+    "conventions"
   ],
   "icon": "shopping-basket",
   "url": "/marketweekend/",
@@ -21,7 +27,7 @@
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "reference",
-    "detail": "Market operators publish seasonal dates, regular hours and holiday closures."
+    "mode": "mixed",
+    "detail": "Market operators publish schedules. Market Stall Real Prices lists Canadian vendor fees and organizer links."
   }
 }

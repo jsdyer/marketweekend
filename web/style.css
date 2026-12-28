@@ -146,3 +146,10 @@ footer.frame {border-top:1px solid var(--rule);margin-top:1.5rem;padding:1.25rem
   :root,header,article,header .frame {color:black;background:white;box-shadow:none}
   article {break-inside:avoid}
 }
+
+nav[aria-label="Common uses"] {margin:.55rem 0 0}
+nav[aria-label="Common uses"] a {
+  display:inline-flex;align-items:center;gap:.6rem;padding:.45rem .9rem;min-height:44px;
+  color:var(--ink);background:var(--gold);border-radius:.4rem;font-size:.95rem
+}
+nav[aria-label="Common uses"] a::after {content:"→"}
