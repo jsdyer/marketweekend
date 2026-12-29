@@ -35,6 +35,30 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_fee_cache_versions_follow_edits_and_transitive_model_imports(self):
+        shutil.copytree(ROOT / "common-pages", self.root / "common-pages")
+        web = self.root / "web"
+        dist = self.root / "dist"
+
+        def versions():
+            build(self.root)
+            page = (dist / "vendor-fees/index.html").read_text()
+            script = (dist / "fees.mjs").read_text()
+            return tuple(re.search(re.escape(name) + r'\?v=([0-9a-f]{12})"', content)[1]
+                         for name, content in (("../fees.mjs", page), ("../fees.css", page),
+                                               ("./fees-model.mjs", script)))
+
+        entry, css, model = versions()
+        self.assertEqual(versions(), (entry, css, model))
+        for name, indices in (("fees-model.mjs", {0, 2}), ("fees.css", {1}), ("fees.mjs", {0})):
+            with self.subTest(asset=name):
+                with (web / name).open("a") as asset:
+                    asset.write("\n/* new release */\n")
+                changed = versions()
+                self.assertEqual({i for i, old in enumerate((entry, css, model)) if changed[i] != old}, indices)
+                entry, css, model = changed
+        self.assertNotIn("?v=", (web / "fees.mjs").read_text())
+
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [
             ("jsdyer", "coolcode-tool-template", False),

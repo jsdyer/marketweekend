@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
@@ -97,6 +98,21 @@ def render_page(page, tool, asset_prefix):
     return add_search_metadata(page, tool)
 
 
+def version_fee_assets(stage, page):
+    """Hash the staged module after updating the import so model edits propagate."""
+    def version(name):
+        digest = sha256((stage / name).read_bytes()).hexdigest()[:12]
+        return f"{name}?v={digest}"
+
+    entry = stage / "fees.mjs"
+    script = entry.read_text(encoding="utf-8")
+    script = script.replace('"./fees-model.mjs"', '"./' + version("fees-model.mjs") + '"')
+    entry.write_text(script, encoding="utf-8")
+    for name in ("fees.mjs", "fees.css"):
+        page = page.replace(f'"../{name}"', f'"../{version(name)}"')
+    return page
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -129,6 +145,8 @@ def build(root=ROOT):
             preset = dict(tool, title=entry["title"], description=entry["description"],
                           url=f'{tool["url"]}{entry["slug"]}/')
             body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
+            if entry["slug"] == "vendor-fees":
+                body = version_fee_assets(stage, body)
             (directory / "index.html").write_text(body, encoding="utf-8")
         if is_coolcode(tool):
             finish_navigation(stage)

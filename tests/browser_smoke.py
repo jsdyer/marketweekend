@@ -36,6 +36,13 @@ def run():
                     status=200, content_type="text/javascript", body=""
                 ),
             )
+            # Simulate a returning browser with an older copy of every unversioned
+            # vendor asset. The HTML and nested import must avoid all three.
+            for name in ("fees.mjs", "fees-model.mjs", "fees.css"):
+                t.route("**/" + name, lambda route: route.fulfill(
+                    status=200, content_type="text/css" if route.request.url.endswith(".css") else "text/javascript",
+                    body="body{display:none}" if route.request.url.endswith(".css") else "throw Error('stale module')"
+                ))
             errors = []
             t.on("pageerror", lambda e: errors.append(str(e)))
             t.goto(url, wait_until="domcontentloaded", timeout=90000)

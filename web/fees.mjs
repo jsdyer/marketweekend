@@ -77,7 +77,8 @@ async function start() {
     if (!examples || !history.open) return;
     $("fee-examples").replaceChildren(...examples.map(pair => exampleCard(pair, readMargin())));
   }
-  history.ontoggle = async () => {
+  // A returning visitor can still have the old page without the history panel.
+  history?.addEventListener("toggle", async () => {
     if (!history.open) return;
     if (!examples) {
       $("fee-examples").textContent = "Loading earlier fees…";
@@ -91,9 +92,9 @@ async function start() {
       }
     }
     drawExamples();
-  };
+  });
   function openHistory() {
-    if (location.hash !== "#fee-history") return;
+    if (!history || location.hash !== "#fee-history") return;
     history.open = true;
     history.scrollIntoView();
   }
@@ -196,11 +197,11 @@ async function start() {
   $("compare").onchange = () => { $("changes").checked = false; load(); };
   $("filters").onsubmit = event => event.preventDefault();
   $("filters").oninput = $("changes").onchange = $("sort").onchange = () => draw();
-  $("edit-margin").onclick = event => {
+  $("edit-margin")?.addEventListener("click", event => {
     event.preventDefault();
     $("more-options").open = true;
     $("margin").focus();
-  };
+  });
   $("margin").oninput = drawExamples;
   $("filters").onreset = () => {
     $("changes").checked = false;
