@@ -46,6 +46,12 @@
         </details>
         <button type="reset" id="reset">Reset filters</button>
       </form>
+      <details id="fee-history">
+        <summary>Earlier booth fees in Toronto and St. Catharines</summary>
+        <div id="fee-examples" class="grid"></div>
+        <p><a href="#margin" id="edit-margin">Set the amount left per sale</a> to compare table costs. These examples use the 27 December 2026 edition regardless of filters. Earlier prices are excluded from medians and saved editions.</p>
+        <p>Earlier fees from <a href="https://meadowtrove.com/open-data#canada-booth-fees">Meadow Trove</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. CoolCode calculates totals and sales. <a href="../data/booths/earlier-fees.json" download>Download earlier fees (JSON)</a></p>
+      </details>
       <div class="results-top">
         <h2 id="result-heading" aria-live="polite"></h2>
         <label>Sort<select id="sort">
@@ -76,7 +82,7 @@
       <details>
         <summary>How comparisons work</summary>
         <p>“Compared” uses the guide’s fee_compared_cad field. The median is the middle amount, or the average of the middle pair. The cards show each complete group. The results show a separate median for your selection.</p>
-        <p>Compare captures of the same event type, name, town and province. A renamed event may appear under a new listing. Differences show changes in the guide between captures. A fresh check date alone doesn’t count as a change. Fee years and organizer check dates can predate the saved edition.</p>
+        <p>Compare captures of the same event type, name, town and province. A renamed event may appear under a new listing. Corrections and changes in coverage can affect the guide. Capture dates say when CoolCode saw a listing, not when a fee took effect. A fresh check date alone doesn’t count as a change. Fee years and organizer check dates can predate the saved edition.</p>
         <p>Searches, filters and sales figures stay in your browser. Opening a source link contacts its publisher.</p>
       </details>
     </aside>

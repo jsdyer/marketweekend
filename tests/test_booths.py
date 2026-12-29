@@ -41,6 +41,20 @@ class BoothTests(unittest.TestCase):
         self.now += timedelta(hours=24)
         return B.collect(self.folder, self.download, self.now)
 
+    def test_earlier_prices_are_separate_from_the_original_guide(self):
+        history = json.loads((B.DATA / "history.json").read_text())
+        extra = json.loads((B.DATA / "earlier-fees.json").read_text())
+        self.assertEqual(extra["license"], B.LICENSE)
+        self.assertEqual(extra["edition"], history[0]["id"])
+        baseline = {row["key"]: row for row in B.read_capture(B.DATA, history[0])}
+        self.assertEqual(len(baseline), 171)
+        for item in extra["fees"]:
+            actual = baseline[item["key"]]
+            self.assertEqual(actual["event"], item["event"])
+            self.assertEqual(actual["fee_year"], item["reference_year"])
+            self.assertLessEqual(actual["checked"], item["reported"])
+        self.assertIn((None, 30.95), [(row["fee_year"], row["fee_posted_cad"]) for row in extra["fees"]])
+
     def test_catalogue_selects_newest_season_only_on_expected_host(self):
         new = self.url.replace('2026-27', '2027-28')
         bad = self.url.replace('2026-27', '2028-29').replace('.com/', '.com.example.org/')

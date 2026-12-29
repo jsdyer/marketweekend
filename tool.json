@@ -17,6 +17,7 @@
     "vendors",
     "booth fees",
     "stall fees",
+    "fee history",
     "craft shows",
     "artist alley",
     "conventions"
@@ -28,6 +29,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Market operators publish schedules. Market Stall Real Prices lists Canadian vendor fees and organizer links."
+    "detail": "Market operators publish schedules. Meadow Trove supplies Canadian vendor fees, organizer links and selected past prices."
   }
 }

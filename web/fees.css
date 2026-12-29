@@ -90,3 +90,9 @@ tbody small {display:block;font-size:.88rem;font-weight:450;margin-top:.16rem;co
   tbody tr {break-inside:avoid}
   thead {background:white;color:black}
 }
+#fee-history {margin-top:.7rem}
+#fee-history summary {padding:.75rem .3rem}
+#fee-history > p {margin:.65rem .3rem;color:#365045}
+#fee-history article h3 {font-size:1.45rem}
+#fee-history article strong {font-variant-numeric:tabular-nums}
+#fee-history article small {margin-top:auto;color:#365045}

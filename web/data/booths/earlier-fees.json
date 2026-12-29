@@ -1,0 +1,30 @@
+{
+  "publisher": "Meadow Trove",
+  "source": "https://meadowtrove.com/open-data#canada-booth-fees",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "edition": "031f425004341756ef91885632f830b3db9365fddb62c1005c982e639b60c42b",
+  "fees": [
+    {
+      "key": "5fc3d24d254db32304b3d426",
+      "event": "Toronto Comic Arts Festival (TCAF)",
+      "reported": "2026-12-28",
+      "fee_year": "2025",
+      "fee_posted_cad": 450,
+      "hst_percent": 13,
+      "reference_year": "2027",
+      "coverage": "Artist table · whole festival",
+      "note": "No 2026 price was supplied."
+    },
+    {
+      "key": "61fad76a1cfa0c2feaba1f46",
+      "event": "St. Catharines Farmers' Market",
+      "reported": "2026-12-28",
+      "fee_year": null,
+      "fee_posted_cad": 30.95,
+      "hst_percent": null,
+      "reference_year": "2027",
+      "coverage": "One market day",
+      "note": "The 2027 fee covers Saturday. The $30.95 listing gives no year or weekday, so the two fees may cover different days. Check tax, membership and hydro costs with the market."
+    }
+  ]
+}

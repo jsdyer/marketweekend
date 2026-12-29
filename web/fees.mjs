@@ -1,5 +1,5 @@
 import { $, btn, cls, data, el, fail, link, opt } from "./ui.mjs";
-import { compare, median, money, sales, select, types } from "./fees-model.mjs";
+import { compare, feeExamples, median, money, sales, select, types } from "./fees-model.mjs";
 
 const path = "../data/booths/";
 const pageSize = 20;
@@ -34,6 +34,26 @@ function feeRow(r, margin, change) {
   return el("tr", name, term, posted, fee, year);
 }
 
+function exampleCard({item, listing, delta, total}, margin) {
+  const needed = fee => {
+    const count = sales(fee, margin);
+    return count + (count === 1 ? " sale" : " sales");
+  };
+  const card = el("article", cls("span", "tag", item.coverage), el("h3", link(item.event, listing.source)));
+  const line = (year, amount) => el("p", year + " · ", el("strong", money(amount) + (total === null ? "" : " + HST")));
+  card.append(line(item.fee_year || "Undated", item.fee_posted_cad), line(listing.fee_year, listing.fee_posted_cad));
+  if (delta !== null) {
+    const current = listing.fee_compared_cad;
+    card.append(cls("p", "big", delta === 0 ? "Same posted fee" : money(Math.abs(delta)) + (delta > 0 ? " more" : " less") + " before tax"));
+    card.append(el("p", `With ${item.hst_percent}% HST the totals are ${money(total)} and ${money(current)}.`));
+    if (margin) {
+      card.append(el("strong", `At ${money(+margin)} left per sale, you need ${needed(total)} in ${item.fee_year} and ${needed(current)} in ${listing.fee_year}.`));
+    }
+  }
+  card.append(el("p", item.note), el("small", `Earlier fee supplied ${item.reported} · ${listing.fee_year} fee checked ${listing.checked}`));
+  return card;
+}
+
 async function start() {
   const [status, snapshots] = await Promise.all([data(path + "status.json"), data(path + "history.json")]);
   if (!snapshots.length || snapshots.at(-1).id !== status.id || snapshots.at(-1).capturedAt !== status.capturedAt) {
@@ -50,6 +70,34 @@ async function start() {
     }
     return cache.get(meta.id);
   }
+  const history = $("fee-history");
+  const readMargin = () => $("margin").validity.valid ? $("margin").value : "";
+  let examples;
+  function drawExamples() {
+    if (!examples || !history.open) return;
+    $("fee-examples").replaceChildren(...examples.map(pair => exampleCard(pair, readMargin())));
+  }
+  history.ontoggle = async () => {
+    if (!history.open) return;
+    if (!examples) {
+      $("fee-examples").textContent = "Loading earlier fees…";
+      try {
+        const extra = await data(path + "earlier-fees.json");
+        const baseline = await rowsAt(snapshots.find(meta => meta.id === extra.edition));
+        examples = feeExamples(extra.fees, baseline);
+      } catch {
+        $("fee-examples").textContent = "Couldn’t load earlier fees. Reopen this section to retry.";
+        return;
+      }
+    }
+    drawExamples();
+  };
+  function openHistory() {
+    if (location.hash !== "#fee-history") return;
+    history.open = true;
+    history.scrollIntoView();
+  }
+  addEventListener("hashchange", openHistory);
   let active = types[0], rows, comparisons, generation = 0, visible = pageSize;
   function draw(reset = true) {
     if (reset) visible = pageSize;
@@ -58,14 +106,14 @@ async function start() {
     const absent = comparisons ? select(comparisons.absent, filters) : [];
     const changed = matched.filter(r => comparisons?.updates.has(r.key));
     const list = comparisons && $("changes").checked ? changed : matched;
-    const margin = $("margin").validity.valid ? $("margin").value : "";
+    const margin = readMargin();
     $("result-heading").textContent = active.name + " · " + list.length;
     $("filtered").textContent = list.length
       ? `${money(median(list))} median · ${active.period} · ${list.filter(r => r.sales_tax === "not stated").length} with tax unstated`
         + (margin ? " · " + money(+margin) + " left per sale" : "")
       : "No matching fees. Clear a filter or choose another event type.";
     $("observations").textContent = comparisons
-      ? `${changed.length} new or updated · ${absent.length} no longer listed. Each edition uses its own prices for filtering.`
+      ? `${changed.length} new or updated · ${absent.length} no longer listed. Guide edits can reflect corrections or coverage changes. Each edition uses its own prices for filtering.`
       : "";
     $("absent").hidden = !absent.length;
     $("absent-title").textContent = `${absent.length} missing from this edition`;
@@ -148,10 +196,16 @@ async function start() {
   $("compare").onchange = () => { $("changes").checked = false; load(); };
   $("filters").onsubmit = event => event.preventDefault();
   $("filters").oninput = $("changes").onchange = $("sort").onchange = () => draw();
+  $("edit-margin").onclick = event => {
+    event.preventDefault();
+    $("more-options").open = true;
+    $("margin").focus();
+  };
+  $("margin").oninput = drawExamples;
   $("filters").onreset = () => {
     $("changes").checked = false;
     $("sort").selectedIndex = 0;
-    requestAnimationFrame(() => draw());
+    requestAnimationFrame(() => { draw(); drawExamples(); });
   };
   $("show-more").onclick = () => {
     const start = visible;
@@ -161,6 +215,7 @@ async function start() {
   };
   editionOptions();
   await load();
+  openHistory();
 }
 
 start().catch(fail);

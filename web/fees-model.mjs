@@ -55,9 +55,10 @@ export function difference(row, prior) {
     return `Changed ${terms.join(", ")} · previously ${previous} for ${prior.days}d, ${prior.space || "space unspecified"}, tax ${prior.sales_tax}`;
   }
   const delta = cents(row.fee_compared_cad) - cents(prior.fee_compared_cad);
-  if (delta) return `${previous} → ${money(row.fee_compared_cad)} (${delta > 0 ? "+" : "−"}${money(Math.abs(delta) / 100)})`;
+  if (row.fee_year !== prior.fee_year) return `Fee year updated from ${prior.fee_year} · previously ${previous}`;
+  if (delta && row.fee_year === "no year") return `Undated listing · previously ${previous}`;
+  if (delta) return `Guide edit · ${previous} → ${money(row.fee_compared_cad)} (${delta > 0 ? "+" : "−"}${money(Math.abs(delta) / 100)})`;
   if (row.fee_posted_cad !== prior.fee_posted_cad) return "Posted fee changed from " + money(prior.fee_posted_cad);
-  if (row.fee_year !== prior.fee_year) return "Fee year updated from " + prior.fee_year;
   if (row.source !== prior.source) return "Organizer link updated";
   return "";
 }
@@ -71,4 +72,23 @@ export function compare(current, before) {
     prior.delete(row.key);
   }
   return { updates, absent: [...prior.values()] };
+}
+
+// Pin publisher-supplied examples to their original listings. They never enter
+// the edition index, search, medians or change counts.
+export function feeExamples(earlier, baseline) {
+  return earlier.map(item => {
+    const listing = baseline.find(row => row.key === item.key && row.fee_year === item.reference_year);
+    if (!listing || listing.event !== item.event) throw Error("Missing reference listing.");
+    const tax = item.hst_percent;
+    const extra = tax != null && listing.sales_tax === "extra";
+    const gross = price => Math.round(cents(price) * (100 + tax) / 100) / 100;
+    if (extra && gross(listing.fee_posted_cad) !== listing.fee_compared_cad) {
+      throw Error("Tax calculation disagrees with reference listing.");
+    }
+    const comparable = extra && /^\d{4}$/.test(item.fee_year)
+      && /^\d{4}$/.test(listing.fee_year) && item.fee_year < listing.fee_year;
+    const delta = comparable ? (cents(listing.fee_posted_cad) - cents(item.fee_posted_cad)) / 100 : null;
+    return {item, listing, delta, total: extra ? gross(item.fee_posted_cad) : null};
+  });
 }

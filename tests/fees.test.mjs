@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compare, difference, median, money, sales, select, types } from "../web/fees-model.mjs";
+import { compare, difference, feeExamples, median, money, sales, select, types } from "../web/fees-model.mjs";
 
 const a = {
   key: "a", type: types[0].key, event: "Marché d’été", town: "Chambly",
@@ -40,4 +40,25 @@ test("show an observed change only for a comparable listing", () => {
   assert.deepEqual(comparison.absent, [b]);
   assert.equal(comparison.updates.size, 1);
   assert.match(comparison.updates.get(c.key), /New listing/);
+});
+
+test("fee year edits and undated captures never generate price deltas", () => {
+  assert.equal(difference(a, {...a, fee_year: "2025", fee_compared_cad: 12.50}),
+    "Fee year updated from 2025 · previously $12.50");
+  const undated = {...a, fee_year: "no year"};
+  assert.equal(difference(undated, {...undated, fee_compared_cad: 12.50}), "Undated listing · previously $12.50");
+});
+
+test("fee examples match the correct listing and year and skip uncertain comparisons", () => {
+  const current = {...a, fee_year: "2027", fee_posted_cad: 475, fee_compared_cad: 536.75};
+  const old = {key: a.key, event: a.event, fee_year: "2025", fee_posted_cad: 450, hst_percent: 13, reference_year: "2027"};
+  const [pair] = feeExamples([old], [a, current]);
+  assert.equal(pair.delta, 25);
+  assert.equal(pair.total, 508.50);
+  assert.equal(sales(pair.total, 10), 51);
+  assert.equal(sales(pair.listing.fee_compared_cad, 10), 54);
+  assert.equal(feeExamples([{...old, fee_year: null}], [current])[0].delta, null);
+  assert.equal(feeExamples([{...old, hst_percent: null}], [current])[0].delta, null);
+  assert.throws(() => feeExamples([old], [a]), /Missing reference/);
+  assert.throws(() => feeExamples([old], [{...current, fee_compared_cad: 475}]), /Tax calculation/);
 });
